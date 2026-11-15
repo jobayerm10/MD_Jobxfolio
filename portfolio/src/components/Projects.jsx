@@ -1,16 +1,21 @@
-import { useState, useRef, useEffect } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import gsap from "gsap";
+import { useState, useRef, useEffect, useCallback } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useSpring,
+} from "framer-motion";
+import toydriveImage from "../assets/projects/toydrive.png";
 
 const projects = [
   {
-    year: "2024",
-    title: "Formula Vintage",
+    year: "2026",
+    title: "TOYDRIVE",
     description:
-      "For Formula Vintage, we crafted a design that honors the rich heritage of classic cars while adding a modern twist. Combining timeless elegance with sleek, contemporary elements, we created an experience that appeals to both enthusiasts and newcomers, celebrating the past with a fresh perspective.",
+      "TOYDRIVE is a modern, premium e-commerce website concept designed for toy car enthusiasts, collectors, and kids. The platform focuses on showcasing die-cast model cars through a visually engaging shopping experience, combining automotive aesthetics with a clean, sophisticated interface",
     tags: ["Landing Page", "Mobile App", "Redesign"],
-    image:
-      "https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=1200&h=800&fit=crop",
+    image: toydriveImage,
+    link: "https://toy-drive-psi.vercel.app/",
   },
   {
     year: "2024",
@@ -20,6 +25,7 @@ const projects = [
     tags: ["Website Design", "Branding"],
     image:
       "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1200&h=800&fit=crop",
+    link: "https://toy-drive-psi.vercel.app/",
   },
   {
     year: "2020",
@@ -29,6 +35,7 @@ const projects = [
     tags: ["Desktop App", "Mobile App"],
     image:
       "https://images.unsplash.com/photo-1551650975-87deedd944c3?w=1200&h=800&fit=crop",
+    link: "https://toy-drive-psi.vercel.app/",
   },
   {
     year: "2024",
@@ -38,14 +45,15 @@ const projects = [
     tags: ["Mobile App", "Branding", "Website Design"],
     image:
       "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1200&h=800&fit=crop",
+    link: "https://toy-drive-psi.vercel.app/",
   },
 ];
 
+/* ── Custom "View" cursor on image hover ── */
 function CustomCursor({ containerRef }) {
   const cursorX = useMotionValue(0);
   const cursorY = useMotionValue(0);
   const [visible, setVisible] = useState(false);
-
   const springConfig = { damping: 25, stiffness: 200, mass: 0.5 };
   const x = useSpring(cursorX, springConfig);
   const y = useSpring(cursorY, springConfig);
@@ -53,16 +61,13 @@ function CustomCursor({ containerRef }) {
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-
     const handleMove = (e) => {
       const rect = container.getBoundingClientRect();
       cursorX.set(e.clientX - rect.left);
       cursorY.set(e.clientY - rect.top);
       setVisible(true);
     };
-
     const handleLeave = () => setVisible(false);
-
     container.addEventListener("mousemove", handleMove);
     container.addEventListener("mouseleave", handleLeave);
     return () => {
@@ -89,209 +94,233 @@ function CustomCursor({ containerRef }) {
   );
 }
 
-function ProjectSlide({ project, slideRef }) {
+/* ── Single project slide ── */
+function ProjectContent({ project }) {
   const imageRef = useRef(null);
 
   return (
-    <div
-      ref={slideRef}
-      className="absolute inset-0 h-full w-full will-change-transform"
-    >
-      <div className="h-full w-full flex flex-col md:flex-row items-center gap-8 md:gap-12 px-6 md:px-12 lg:px-20 py-24">
-        {/* Left — Image with clip-path reveal */}
-        <motion.div
-          ref={imageRef}
-          initial={{ clipPath: "inset(0 100% 0 0)" }}
-          whileInView={{ clipPath: "inset(0 0% 0 0)" }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-          className="relative w-full md:w-[55%] h-[40vh] md:h-[70vh] overflow-hidden rounded-lg group"
-        >
-          <CustomCursor containerRef={imageRef} />
-          <motion.img
-            src={project.image}
-            alt={project.title}
-            className="w-full h-full object-cover"
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
-          />
-          <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors duration-500" />
-        </motion.div>
+    <div className="w-full h-full flex flex-col md:flex-row items-stretch gap-6 md:gap-6 px-6 md:px-10 lg:px-16 py-20 md:py-14">
+      {/* Left — Image */}
+      <motion.a
+        ref={imageRef}
+        href={project.link || undefined}
+        target={project.link ? "_blank" : undefined}
+        rel={project.link ? "noopener noreferrer" : undefined}
+        aria-label={`Visit ${project.title} project website`}
+        initial={{ clipPath: "inset(0 100% 0 0)" }}
+        animate={{ clipPath: "inset(0 0% 0 0)" }}
+        transition={{ duration: 0.8, delay: 0.15, ease: [0.76, 0, 0.24, 1] }}
+        className={`relative w-full md:w-[58%] h-[38vh] md:h-full overflow-hidden rounded-2xl group ${project.link ? "cursor-pointer" : ""}`}
+      >
+        <CustomCursor containerRef={imageRef} />
+        <motion.img
+          src={project.image}
+          alt={project.title}
+          className="w-full h-full object-contain"
+          initial={{ scale: 1.12 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 1, delay: 0.15, ease: [0.76, 0, 0.24, 1] }}
+        />
+        <div className="absolute inset-0 bg-black/10 group-hover:bg-black/0 transition-colors duration-500" />
+      </motion.a>
 
-        {/* Right — Content */}
-        <div className="w-full md:w-[45%] flex flex-col justify-center">
+      {/* Right — Content panel */}
+      <div className="w-full md:w-[42%] bg-surface rounded-2xl flex flex-col justify-between px-6 md:px-8 py-8 md:py-10">
+        <div>
           <motion.span
             initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-muted font-mono text-sm mb-4 block"
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.35 }}
+            className="text-white font-mono text-sm mb-4 block font-semibold"
           >
             ({project.year})
           </motion.span>
 
           <motion.h3
             initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="text-[clamp(2rem,5vw,4rem)] font-bold leading-tight tracking-tight mb-6"
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.45 }}
+            className="text-[clamp(2rem,4vw,3.5rem)] font-bold leading-tight tracking-tight mb-6"
           >
             {project.title}
           </motion.h3>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="text-muted text-sm leading-relaxed mb-10 max-w-lg"
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.55 }}
+            className="text-muted text-sm leading-relaxed max-w-lg"
           >
             {project.description}
           </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-            className="flex flex-col gap-0 max-w-md"
-          >
-            {project.tags.map((tag) => (
-              <div
-                key={tag}
-                className="flex items-center justify-between py-4 border-b border-border"
-              >
-                <span className="text-white text-sm font-medium tracking-wide">
-                  {tag}
-                </span>
-              </div>
-            ))}
-          </motion.div>
         </div>
+
+        {/* Tags list at bottom */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.65 }}
+          className="flex flex-col gap-0 mt-8"
+        >
+          {project.tags.map((tag) => (
+            <div
+              key={tag}
+              className="flex items-center justify-between py-3 border-b border-border"
+            >
+              <span className="text-muted text-sm font-medium tracking-wide">
+                {tag}
+              </span>
+            </div>
+          ))}
+        </motion.div>
       </div>
     </div>
   );
 }
 
+/* ── Slider controls ── */
+function SliderButton({ direction, onClick, disabled }) {
+  const isLeft = direction === "left";
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={isLeft ? "Previous project" : "Next project"}
+      className="group flex items-center gap-2 text-muted hover:text-white transition-colors duration-300 disabled:opacity-30 disabled:pointer-events-none"
+    >
+      {isLeft && (
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={1.5}
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M15.75 19.5L8.25 12l7.5-7.5"
+          />
+        </svg>
+      )}
+      <span className="font-mono text-sm tracking-widest">
+        {isLeft ? "Prev" : "Next"}
+      </span>
+      {!isLeft && (
+        <svg
+          className="w-5 h-5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={1.5}
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M8.25 4.5l7.5 7.5-7.5 7.5"
+          />
+        </svg>
+      )}
+    </button>
+  );
+}
+
+/* ── Main section ── */
 export default function Projects() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const scrollRef = useRef(null);
-  const slideRefs = useRef([]);
+  const [direction, setDirection] = useState(0);
+  const total = projects.length;
 
-  // GSAP animation for slide overlay effect
-  useEffect(() => {
-    const container = scrollRef.current;
-    if (!container) return;
+  const goTo = useCallback(
+    (index) => {
+      setDirection(index > activeIndex ? 1 : -1);
+      setActiveIndex(index);
+    },
+    [activeIndex],
+  );
 
-    let ticking = false;
+  const prev = () => activeIndex > 0 && goTo(activeIndex - 1);
+  const next = () => activeIndex < total - 1 && goTo(activeIndex + 1);
 
-    const animateSlides = () => {
-      const scrollTop = container.scrollTop;
-      const panelHeight = container.clientHeight;
-      if (panelHeight === 0) return;
+  const project = projects[activeIndex];
 
-      const scrollFraction = scrollTop / panelHeight;
-
-      slideRefs.current.forEach((slide, i) => {
-        if (!slide) return;
-
-        const distance = i - scrollFraction;
-
-        const scale = 1 - Math.abs(distance) * 0.05;
-        const y = distance * -60;
-        const opacity = Math.max(0, 1 - Math.abs(distance) * 0.8);
-        const borderRadius = Math.abs(distance) < 0.5 ? "16px" : "0px";
-
-        gsap.set(slide, {
-          y: `${y}%`,
-          scale: Math.max(0.8, scale),
-          opacity: Math.max(0, opacity),
-          borderRadius,
-          zIndex: projects.length - Math.abs(Math.round(distance)),
-        });
-      });
-
-      const newIndex = Math.max(
-        0,
-        Math.min(Math.round(scrollFraction), projects.length - 1),
-      );
-      setActiveIndex(newIndex);
-    };
-
-    const onScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          animateSlides();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    container.addEventListener("scroll", onScroll, { passive: true });
-    animateSlides();
-
-    return () => {
-      container.removeEventListener("scroll", onScroll);
-    };
-  }, []);
+  const variants = {
+    enter: (dir) => ({ opacity: 0, x: dir > 0 ? 80 : -80 }),
+    center: { opacity: 1, x: 0 },
+    exit: (dir) => ({ opacity: 0, x: dir > 0 ? -80 : 80 }),
+  };
 
   return (
-    <section id="projects" className="sticky top-0 h-screen bg-dark z-5">
+    <section
+      id="projects"
+      className="sticky top-0 h-screen bg-dark z-5 overflow-hidden"
+    >
       {/* Section Label */}
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-        className="absolute top-0 left-0 right-0 px-6 md:px-12 py-6 z-30 pointer-events-none"
-      >
+      <div className="absolute top-0 left-0 right-0 px-6 md:px-12 py-6 z-30 pointer-events-none">
         <span className="text-[#B5E550] font-mono text-sm tracking-widest">
           // Projects
         </span>
-      </motion.div>
-
-      {/* Project Counter */}
-      <div className="absolute top-6 right-6 md:right-12 z-30 flex items-center gap-3">
-        <motion.span
-          key={activeIndex}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-white font-mono text-sm"
-        >
-          {String(activeIndex + 1).padStart(2, "0")}
-        </motion.span>
-        <span className="text-muted">/</span>
-        <span className="text-muted font-mono text-sm">
-          {String(projects.length).padStart(2, "0")}
-        </span>
       </div>
 
-      {/* Scrollable project slides */}
-      <div
-        ref={scrollRef}
-        className="h-full overflow-y-scroll hide-scrollbar relative"
-        style={{ scrollSnapType: "y mandatory" }}
-      >
-        <div className="relative h-full">
-          {projects.map((project, index) => (
-            <div
-              key={project.title}
-              className="h-full scroll-snap-start"
-              ref={(el) => (slideRefs.current[index] = el)}
-            >
-              <ProjectSlide project={project} />
-            </div>
+      {/* Slider */}
+      <AnimatePresence mode="wait" custom={direction}>
+        <motion.div
+          key={project.title}
+          custom={direction}
+          variants={variants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full"
+        >
+          <ProjectContent project={project} />
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Bottom controls: counter + dots + arrows */}
+      <div className="absolute bottom-4 left-0 right-0 px-6 md:px-12 z-30 flex items-center justify-between">
+        <div className="flex items-center gap-3 font-mono text-sm">
+          <motion.span
+            key={activeIndex}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-white"
+          >
+            {String(activeIndex + 1).padStart(2, "0")}
+          </motion.span>
+          <span className="text-muted">/</span>
+          <span className="text-muted">{String(total).padStart(2, "0")}</span>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {projects.map((p, i) => (
+            <button
+              key={p.title}
+              onClick={() => goTo(i)}
+              aria-label={`Go to project ${p.title}`}
+              className={`h-1 transition-all duration-300 ${
+                i === activeIndex
+                  ? "w-8 bg-white"
+                  : "w-4 bg-border hover:bg-muted"
+              }`}
+            />
           ))}
         </div>
-      </div>
 
-      <style>{`
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .scroll-snap-start { scroll-snap-align: start; }
-      `}</style>
+        <div className="flex items-center gap-6">
+          <SliderButton
+            direction="left"
+            onClick={prev}
+            disabled={activeIndex === 0}
+          />
+          <SliderButton
+            direction="right"
+            onClick={next}
+            disabled={activeIndex === total - 1}
+          />
+        </div>
+      </div>
     </section>
   );
 }
