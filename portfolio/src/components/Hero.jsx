@@ -7,7 +7,8 @@ function MagneticLink({ children, className = "", ...props }) {
 
   const handleMouse = (e) => {
     const { clientX, clientY } = e;
-    const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
+    const { left, top, width, height } =
+      e.currentTarget.getBoundingClientRect();
     const centerX = left + width / 2;
     const centerY = top + height / 2;
     setPosition({ x: (clientX - centerX) * 0.2, y: (clientY - centerY) * 0.2 });
@@ -91,7 +92,7 @@ export default function Hero() {
         <motion.a
           style={{ x: textX, mixBlendMode: "difference", color: "#fff" }}
           className="group relative whitespace-nowrap cursor-pointer"
-          href="https://cdn.jsdelivr.net/gh/jobayerm10/Jobayer-Mahmud-Resume@main/Jobayer_mahmud-resume.pdf?download=1"
+          href="/Resume.pdf"
           target="_blank"
           rel="noreferrer"
           onMouseMove={(event) => {

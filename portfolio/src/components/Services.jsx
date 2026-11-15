@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const services = [
@@ -55,187 +55,208 @@ const services = [
   },
 ];
 
+/* ── Infinite marquee ── */
 function AutoMarquee() {
-  const marqueeText = "Design • Development • AI • Digital Experiences • ";
-  const items = Array(6).fill(marqueeText);
+  const text = "Design • Development • AI • Digital Experiences • ";
+  const items = Array(6).fill(text);
 
   return (
     <div className="w-full overflow-hidden border-t border-border py-4 shrink-0">
-      <div className="flex whitespace-nowrap">
-        <motion.div
-          className="flex shrink-0"
-          animate={{ x: ["0%", "-50%"] }}
-          transition={{ duration: 25, ease: "linear", repeat: Infinity }}
+      <motion.div
+        className="flex whitespace-nowrap"
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: 25, ease: "linear", repeat: Infinity }}
+      >
+        {[0, 1].map((half) => (
+          <div key={half} className="flex shrink-0">
+            {items.map((t, i) => (
+              <span
+                key={`${half}-${i}`}
+                className="text-muted/60 font-mono text-xs tracking-widest uppercase mr-4 shrink-0"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
+/* ── Single slide ── */
+function ServiceContent({ service }) {
+  return (
+    <div className="w-full max-w-2xl">
+      {/* Mobile: large number */}
+      <div className="md:hidden mb-8">
+        <span
+          className="text-[clamp(6rem,18vw,10rem)] font-black leading-none select-none"
+          style={{
+            WebkitTextStroke: "1.5px rgba(255,255,255,0.2)",
+            color: "transparent",
+          }}
         >
-          {items.map((text, i) => (
-            <span
-              key={`a-${i}`}
-              className="text-muted/60 font-mono text-xs tracking-widest uppercase mr-4 shrink-0"
-            >
-              {text}
+          {service.number}
+        </span>
+      </div>
+
+      <h3 className="text-[clamp(2rem,5vw,3.8rem)] font-bold leading-tight tracking-tight mb-4">
+        {service.title}
+      </h3>
+
+      <p className="text-muted text-sm leading-relaxed mb-10 max-w-lg">
+        {service.description}
+      </p>
+
+      <div className="border-t border-border">
+        {service.items.map((item, i) => (
+          <div
+            key={item}
+            className="flex items-center justify-between py-5 border-b border-border group"
+          >
+            <span className="text-white text-sm md:text-base font-medium tracking-wide group-hover:pl-2 transition-all duration-300">
+              {item}
             </span>
-          ))}
-          {items.map((text, i) => (
-            <span
-              key={`b-${i}`}
-              className="text-muted/60 font-mono text-xs tracking-widest uppercase mr-4 shrink-0"
-            >
-              {text}
+            <span className="text-muted text-xs font-mono shrink-0 ml-4">
+              0{i + 1}
             </span>
-          ))}
-        </motion.div>
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
+/* ── Slider arrows ── */
+function SliderButton({ direction, onClick, disabled }) {
+  const isLeft = direction === "left";
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={isLeft ? "Previous service" : "Next service"}
+      className="group flex items-center gap-2 text-muted hover:text-white transition-colors duration-300 disabled:opacity-30 disabled:pointer-events-none"
+    >
+      {isLeft && (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+      )}
+      <span className="font-mono text-sm tracking-widest">
+        {isLeft ? "Prev" : "Next"}
+      </span>
+      {!isLeft && (
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+        </svg>
+      )}
+    </button>
+  );
+}
+
+/* ── Main section ── */
 export default function Services() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const scrollRef = useRef(null);
-  const panelRefs = useRef([]);
+  const [direction, setDirection] = useState(0);
+  const total = services.length;
 
-  const updateActive = useCallback(() => {
-    const container = scrollRef.current;
-    if (!container) return;
-    const scrollTop = container.scrollTop;
-    const panelHeight = container.clientHeight;
-    if (panelHeight === 0) return;
-    const newIndex = Math.round(scrollTop / panelHeight);
-    const clamped = Math.max(0, Math.min(newIndex, services.length - 1));
-    setActiveIndex(clamped);
-  }, []);
+  const goTo = useCallback(
+    (index) => {
+      setDirection(index > activeIndex ? 1 : -1);
+      setActiveIndex(index);
+    },
+    [activeIndex],
+  );
 
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    el.addEventListener("scroll", updateActive, { passive: true });
-    updateActive();
-    return () => el.removeEventListener("scroll", updateActive);
-  }, [updateActive]);
+  const prev = () => activeIndex > 0 && goTo(activeIndex - 1);
+  const next = () => activeIndex < total - 1 && goTo(activeIndex + 1);
+
+  const service = services[activeIndex];
+
+  const variants = {
+    enter: (dir) => ({ opacity: 0, x: dir > 0 ? 60 : -60 }),
+    center: { opacity: 1, x: 0 },
+    exit: (dir) => ({ opacity: 0, x: dir > 0 ? -60 : 60 }),
+  };
 
   return (
     <section id="about" className="sticky top-0 h-screen bg-dark z-5">
       {/* Section Label */}
-      <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, delay: 0.2 }}
-        className="absolute top-0 left-0 right-0 px-6 md:px-12 py-6 z-20 pointer-events-none"
-      >
+      <div className="absolute top-0 left-0 right-0 px-6 md:px-12 py-6 z-20 pointer-events-none">
         <span className="text-[#B5E550] font-mono text-sm tracking-widest">
           // Services
         </span>
-      </motion.div>
+      </div>
 
       <div className="flex h-[calc(100%-3rem)]">
-        {/* --- Left: Fixed Sidebar Number --- */}
+        {/* ── Left: Big number ── */}
         <div className="w-[40%] lg:w-[35%] relative hidden md:flex flex-col items-center justify-center">
-          {/* Large animated number */}
-          <div className="relative w-full flex items-center justify-center">
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={activeIndex}
-                initial={{ opacity: 0, y: 60, scale: 0.85 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -60, scale: 0.85 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="text-[clamp(8rem,20vw,16rem)] font-black leading-none select-none block"
-                style={{
-                  WebkitTextStroke: "1.5px rgba(255,255,255,0.2)",
-                  color: "transparent",
-                }}
-              >
-                {services[activeIndex].number}
-              </motion.span>
-            </AnimatePresence>
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={service.number}
+              custom={direction}
+              variants={variants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="text-[clamp(8rem,20vw,16rem)] font-black leading-none select-none block"
+              style={{
+                WebkitTextStroke: "1.5px rgba(255,255,255,0.2)",
+                color: "transparent",
+              }}
+            >
+              {service.number}
+            </motion.span>
+          </AnimatePresence>
         </div>
 
-        {/* --- Right: Scrollable Content Panels --- */}
-        <div
-          ref={scrollRef}
-          className="w-full md:w-[60%] lg:w-[65%] h-full overflow-y-scroll hide-scrollbar"
-          style={{ scrollSnapType: "y mandatory" }}
-        >
-          {services.map((service, index) => (
-            <div
+        {/* ── Right: Slider content ── */}
+        <div className="w-full md:w-[60%] lg:w-[65%] h-full flex flex-col justify-center px-6 md:px-12 lg:px-14 relative">
+          <AnimatePresence mode="wait" custom={direction}>
+            <motion.div
               key={service.number}
-              ref={(el) => (panelRefs.current[index] = el)}
-              className="h-screen flex items-center px-6 md:px-12 lg:px-14 py-28 scroll-snap-start shrink-0"
+              custom={direction}
+              variants={variants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="flex-1 flex items-center"
             >
-              <div className="w-full max-w-2xl">
-                {/* Mobile: large number */}
-                <div className="md:hidden mb-8 ">
-                  <span
-                    className="text-[clamp(6rem,18vw,10rem)] font-black leading-none select-none"
-                    style={{
-                      WebkitTextStroke: "1.5px rgba(255,255,255,0.2)",
-                      color: "transparent",
-                    }}
-                  >
-                    {service.number}
-                  </span>
-                </div>
+              <ServiceContent service={service} />
+            </motion.div>
+          </AnimatePresence>
 
-                {/* Title */}
-                <motion.h3
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.6 }}
-                  className="text-[clamp(2rem,5vw,3.8rem)] font-bold leading-tight tracking-tight mb-4"
-                >
-                  {service.title}
-                </motion.h3>
-
-                {/* Description */}
-                <motion.p
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.6, delay: 0.1 }}
-                  className="text-muted text-sm leading-relaxed mb-10 max-w-lg"
-                >
-                  {service.description}
-                </motion.p>
-
-                {/* Items List */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.6, delay: 0.2 }}
-                  className="border-t border-border"
-                >
-                  {service.items.map((item, i) => (
-                    <div
-                      key={item}
-                      className="flex items-center justify-between py-5 border-b border-border group"
-                    >
-                      <span className="text-white text-sm md:text-base font-medium tracking-wide group-hover:pl-2 transition-all duration-300">
-                        {item}
-                      </span>
-                      <span className="text-muted text-xs font-mono shrink-0 ml-4">
-                        0{i + 1}
-                      </span>
-                    </div>
-                  ))}
-                </motion.div>
-              </div>
+          {/* ── Controls: dots + arrows ── */}
+          <div className="flex items-center justify-between py-6 border-t border-border">
+            <div className="flex items-center gap-3">
+              {services.map((s, i) => (
+                <button
+                  key={s.number}
+                  onClick={() => goTo(i)}
+                  aria-label={`Go to service ${s.number}`}
+                  className={`h-1 transition-all duration-300 ${
+                    i === activeIndex ? "w-8 bg-white" : "w-4 bg-border hover:bg-muted"
+                  }`}
+                />
+              ))}
             </div>
-          ))}
+
+            <div className="flex items-center gap-6">
+              <SliderButton direction="left" onClick={prev} disabled={activeIndex === 0} />
+              <span className="font-mono text-sm text-muted">
+                <span className="text-white">{service.number}</span> / {total.toString().padStart(2, "0")}
+              </span>
+              <SliderButton direction="right" onClick={next} disabled={activeIndex === total - 1} />
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Auto-scrolling marquee — full width at bottom */}
+      {/* Full-width marquee */}
       <AutoMarquee />
-
-      <style>{`
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .scroll-snap-start { scroll-snap-align: start; }
-      `}</style>
     </section>
   );
 }

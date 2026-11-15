@@ -157,7 +157,7 @@ function ProjectSlide({ project, slideRef }) {
             transition={{ duration: 0.5, delay: 0.5 }}
             className="flex flex-col gap-0 max-w-md"
           >
-            {project.tags.map((tag, i) => (
+            {project.tags.map((tag) => (
               <div
                 key={tag}
                 className="flex items-center justify-between py-4 border-b border-border"
