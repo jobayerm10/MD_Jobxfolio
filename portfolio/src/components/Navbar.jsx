@@ -70,19 +70,24 @@ export default function Navbar() {
           {/* Left: Brand */}
           <div className="flex flex-col">
             <span
-              className={`text-md font-light sm:text-sm lg:text-xl lg:font-extrabold tracking-tighter ${
+              className={`inline-flex items-center ${
                 isOpen ? "text-white" : "text-black/80"
               } md:text-black/80`}
             >
-              JBM Labs
+              <svg
+                viewBox="0 0 210 214"
+                fill="currentColor"
+                aria-hidden="true"
+                className="h-8 w-8 sm:h-7 sm:w-7 lg:h-10 lg:w-10"
+              >
+                <path d="M87 0 H113 Q117 0 117 4 V79 L82.5 138 V4 Q82.5 0 87 0 Z" />
+                <path d="M134 62 L95.5 129 L122 210 Q123 213 126 213 H128 Q131 213 132 210 L175.5 72 V208 Q175.5 212 179.5 212 H205 Q209 212 209 208 V41 Q209 37 205 37 H162 Q158.5 37 157.5 40.5 L126 138 L118 111 V100 Z" />
+                <path d="M4 100 H30 Q34 100 34 104 V132 Q34 146 48 146 H68 Q77 146 81.5 139 L42 207 L55 175 H39 C15 175 0 163 0 138 V104 Q0 100 4 100 Z" />
+                <path d="M79.5 156 L48.5 209 Q47 212 50 212 H75.5 Q79.5 212 79.5 208 Z" />
+              </svg>
+              <span className="sr-only">JM</span>
             </span>
-            <span
-              className={`mt-0.5 text-[7px] sm:text-[10px] lg:text-[12px] tracking-[0.18em] ${
-                isOpen ? "text-white" : "text-black/55"
-              } md:text-black/55 whitespace-nowrap`}
-            >
-              Design &bull; Development &bull; AI &bull; Digital Experiences
-            </span>
+           
           </div>
 
           {/* Center/Right: Desktop Nav */}
