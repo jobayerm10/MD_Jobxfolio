@@ -41,18 +41,7 @@ const services = [
       "Site Migrations",
     ],
   },
-  {
-    number: "04",
-    title: "Application Design",
-    description:
-      "User-focused app design that maximizes usability and encourages retention.",
-    items: [
-      "Mobile Apps",
-      "Desktop Apps",
-      "Complex Systems",
-      "Design Systems Optimization",
-    ],
-  },
+ 
 ];
 
 /* ── Infinite marquee ── */
@@ -160,19 +149,23 @@ export default function Services() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const total = services.length;
+  const safeIndex = total > 0 ? Math.min(activeIndex, total - 1) : 0;
 
   const goTo = useCallback(
     (index) => {
-      setDirection(index > activeIndex ? 1 : -1);
-      setActiveIndex(index);
+      const clamped = Math.max(0, Math.min(index, total - 1));
+      setDirection(clamped > safeIndex ? 1 : -1);
+      setActiveIndex(clamped);
     },
-    [activeIndex],
+    [safeIndex, total],
   );
 
-  const prev = () => activeIndex > 0 && goTo(activeIndex - 1);
-  const next = () => activeIndex < total - 1 && goTo(activeIndex + 1);
+  const prev = () => safeIndex > 0 && goTo(safeIndex - 1);
+  const next = () => safeIndex < total - 1 && goTo(safeIndex + 1);
 
-  const service = services[activeIndex];
+  const service = services[safeIndex];
+
+  if (!service) return null;
 
   const variants = {
     enter: (dir) => ({ opacity: 0, x: dir > 0 ? 60 : -60 }),
@@ -238,18 +231,18 @@ export default function Services() {
                   onClick={() => goTo(i)}
                   aria-label={`Go to service ${s.number}`}
                   className={`h-1 transition-all duration-300 ${
-                    i === activeIndex ? "w-8 bg-white" : "w-4 bg-border hover:bg-muted"
+                    i === safeIndex ? "w-8 bg-white" : "w-4 bg-border hover:bg-muted"
                   }`}
                 />
               ))}
             </div>
 
             <div className="flex items-center gap-6">
-              <SliderButton direction="left" onClick={prev} disabled={activeIndex === 0} />
+              <SliderButton direction="left" onClick={prev} disabled={safeIndex === 0} />
               <span className="font-mono text-sm text-muted">
                 <span className="text-white">{service.number}</span> / {total.toString().padStart(2, "0")}
               </span>
-              <SliderButton direction="right" onClick={next} disabled={activeIndex === total - 1} />
+              <SliderButton direction="right" onClick={next} disabled={safeIndex === total - 1} />
             </div>
           </div>
         </div>

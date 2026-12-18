@@ -78,7 +78,7 @@ function CustomCursor({ containerRef }) {
 
   return (
     <motion.div
-      className="pointer-events-none absolute z-50 flex items-center justify-center"
+      className="pointer-events-none absolute z-50 hidden md:flex items-center justify-center"
       style={{ x, y, translateX: "-50%", translateY: "-50%" }}
     >
       <motion.div
