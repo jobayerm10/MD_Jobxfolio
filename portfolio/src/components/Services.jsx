@@ -174,15 +174,15 @@ export default function Services() {
   };
 
   return (
-    <section id="about" className="sticky top-0 h-screen bg-dark z-5">
+    <section id="about" className="relative md:sticky md:top-0 min-h-screen md:h-screen bg-dark z-5">
       {/* Section Label */}
-      <div className="absolute top-0 left-0 right-0 px-6 md:px-12 py-6 z-20 pointer-events-none">
+      <div className="px-6 pt-6 pb-20 md:absolute md:top-0 md:left-0 md:right-0 md:px-12 md:py-6 z-20 pointer-events-none">
         <span className="text-[#B5E550] font-mono text-sm tracking-widest">
           // Services
         </span>
       </div>
 
-      <div className="flex h-[calc(100%-3rem)]">
+      <div className="flex md:h-[calc(100%-3rem)]">
         {/* ── Left: Big number ── */}
         <div className="w-[40%] lg:w-[35%] relative hidden md:flex flex-col items-center justify-center">
           <AnimatePresence mode="wait">
