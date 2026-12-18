@@ -35,6 +35,36 @@ function MagneticButton({ children, className = "", ...props }) {
   );
 }
 
+function BrandMarquee({ isOpen }) {
+  const text = "Design • Development • AI • Digital Experiences • ";
+  const items = Array(4).fill(text);
+
+  return (
+    <div className="w-32 sm:w-40 md:w-48 lg:w-56 overflow-hidden shrink-0 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+      <motion.div
+        className="flex whitespace-nowrap w-max"
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: 28, ease: "linear", repeat: Infinity }}
+      >
+        {[0, 1].map((half) => (
+          <div key={half} className="flex shrink-0">
+            {items.map((t, i) => (
+              <span
+                key={`${half}-${i}`}
+                className={`font-mono text-[10px] lg:text-[11px] tracking-widest uppercase mr-3 shrink-0 ${
+                  isOpen ? "text-white/70" : "text-black/98"
+                } md:text-black/98`}
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        ))}
+      </motion.div>
+    </div>
+  );
+}
+
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -68,9 +98,9 @@ export default function Navbar() {
           >
         <div className="max-w-full mx-auto px-3 md:px-12 flex items-center justify-between h-18">
           {/* Left: Brand */}
-          <div className="flex flex-col">
+          <div className="flex items-center gap-2.5 md:gap-3">
             <span
-              className={`inline-flex items-center ${
+              className={`inline-flex items-center shrink-0 ${
                 isOpen ? "text-white" : "text-black/80"
               } md:text-black/80`}
             >
@@ -87,7 +117,7 @@ export default function Navbar() {
               </svg>
               <span className="sr-only">JM</span>
             </span>
-           
+            <BrandMarquee isOpen={isOpen} />
           </div>
 
           {/* Center/Right: Desktop Nav */}
