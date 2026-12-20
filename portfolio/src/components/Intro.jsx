@@ -71,7 +71,7 @@ function AnimatedWord({ word, index, totalWords, scrollYProgress }) {
   const color = useTransform(
     scrollYProgress,
     [start, end],
-    ["#242223", word.highlight ? "#de3f3fff" : "#ffffff"],
+    ["#242223", word.highlight ? "#B5E550" : "#ffffff"],
   );
   const y = useTransform(scrollYProgress, [start, end], [8, 0]);
 
